@@ -1,10 +1,10 @@
 """
-Black oil property correlations from Guo, 2015, Ch. 2.
+Black oil property correlations from Guo, Ch. 2.
 Validity range (inputs Standing's data covered):
 | Input   | Range           | 
 |---------|-----------------|
 | p       | 130–7,000 psia  | 
-| t       | 100–258 °F      | 
+| t       | 100–258 °F      | T in °F, not °R
 | Rs      | 20–1,425 scf/STB| 
 | API     | 16.5–63.8       | 
 | gamma_g | 0.59–0.95       | 
