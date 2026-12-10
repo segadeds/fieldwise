@@ -9,6 +9,7 @@ Validity range (inputs Standing's data covered):
 | API     | 16.5–63.8       | 
 | gamma_g | 0.59–0.95       | 
 """
+from math import exp
 
 def oil_sg_from_api(api_deg: float) -> float:
     """Oil specific gravity (water = 1) from API gravity."""
@@ -37,10 +38,14 @@ def rs_standing_scf_per_stb(p_psia: float, pb_psia: float, rsb_scf_per_stb: floa
 def bo_standing_rb_per_stb(rs_scf_per_stb: float, gas_sg: float,
                            api_deg: float, t_degf: float) -> float:
     """Oil FVF at or below pb, from Standing (Guo Ch. 2).
-    valid at or below pb only"""
+    valid at or below pb only
+    Bo_rb_per_stb = 0.9759 + 0.00012 * [ Rs_scf_per_stb * (gamma_g / gamma_o) ** 0.5 + 1.25 * t_degF ] ** 1.2
+    """
     return 0.9759 + 0.00012 * (rs_scf_per_stb * (gas_sg / oil_sg_from_api(api_deg))**0.5 + 1.25 * t_degf) ** 1.2
 
-
-
+def bo_undersat_rb_per_stb(p_psia: float, pb_psia: float,
+                           bob_rb_per_stb: float, co_per_psi: float) -> float:
+    """Oil FVF above pb, from oil compressibility."""
+    return bob_rb_per_stb * exp(-co_per_psi * (p_psia - pb_psia))
 
 
