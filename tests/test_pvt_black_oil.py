@@ -10,6 +10,7 @@ import pytest
 from fieldwise.pvt.black_oil import (
     bo_standing_rb_per_stb,
     bo_undersat_rb_per_stb,
+    oil_density_lbm_per_ft3,
     oil_sg_from_api,
     pb_standing_psia,
     rs_standing_scf_per_stb,
@@ -93,3 +94,18 @@ def test_bo_undersat_rejects_below_pb(pb_psia):
     # The compressibility equation is only valid at or above pb.
     with pytest.raises(ValueError):
         bo_undersat_rb_per_stb(2000, pb_psia, 1.346, CO_PER_PSI)
+
+
+# --- Book check: Guo et al., 2nd ed. (2017), Example Problem 2.1, Table 2.1, p. 23 ---
+# Inputs: Rs = 600 scf/STB, gas_sg = 0.77, API = 35, T = 140 degF.
+# (The book's pb of 2,745 psia is a measured value, so it is not tested here:
+#  Standing's correlation gives about 2,215 psia for these inputs.)
+
+
+def test_guo_example_2_1_oil_sg():
+    assert oil_sg_from_api(35) == pytest.approx(0.8498, rel=0.001)
+
+
+def test_guo_example_2_1_density():
+    rho_oil_lbm_per_ft3 = oil_density_lbm_per_ft3(600, 0.77, 35, 140)
+    assert rho_oil_lbm_per_ft3 == pytest.approx(44.90, rel=0.001)
