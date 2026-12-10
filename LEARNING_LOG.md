@@ -179,3 +179,132 @@ Production engineering mostly uses **oilfield (US) units**: psi, °F, ft, bbl, S
 - `psia = psig + 14.696` uses standard atmospheric pressure. Real atmospheric pressure varies a little with elevation and weather.
 - Some regions and contracts use 14.65 or 14.73 psia as the standard pressure. Always check which one a data source uses.
 
+
+---
+
+## Week 3: Fluid types and black-oil properties (Module 1)
+
+**Source:** McCain, *The Properties of Petroleum Fluids* (2nd ed.), Ch. 5 (the five reservoir fluids) and Ch. 8 (black oils: definitions); Guo Ch. 2, sections 2.1–2.2. Confirm the chapter numbers against your editions.
+**Status:** Learning exercise only. The FIELDWISE twin is not a design tool.
+
+---
+
+## 9. The five reservoir fluids (McCain Ch. 5)
+
+Five types of fluid can be found in hydrocarbon reservoirs:
+
+1. Black oil
+2. Volatile oil
+3. Retrograde gas
+4. Wet gas
+5. Dry gas
+
+**FIELDWISE focus:** black oil only. It is the fluid the fictional field is based on, and it is what this learning plan needs.
+
+---
+
+## 10. Black oil
+
+Black oil is also called **low-shrinkage oil**. It is mainly made of heavier hydrocarbons (C7+). When the lighter components come out of solution, most of the oil's volume is still kept, so it does not shrink much.
+
+**Rules of thumb for black oil:**
+
+| Property | Typical value | Unit |
+|---|---|---|
+| Initial producing GOR | below 2,000 | scf/STB |
+| Stock-tank API gravity | below 45 | °API |
+| Bo | below 2.0 | rb/STB |
+
+These cut-offs are rules of thumb, not hard limits.
+
+---
+
+## 11. Key terms
+
+### 11.1 Bubble point (Pb)
+
+The bubble point is the pressure at which gas dissolved in the reservoir oil starts to come out of solution as pressure falls at reservoir temperature.
+- Above Pb, the oil is **undersaturated** (all the gas is dissolved).
+- At and below Pb, the oil is **saturated** (free gas appears).
+
+Unit: psia.
+
+### 11.2 Solution gas-oil ratio (Rs)
+
+Rs is the volume of gas dissolved in the oil, per stock-tank barrel. Unit: scf/STB.
+- **Above Pb, Rs is constant.** All the gas the oil has is already dissolved, so raising the pressure has no extra gas to put into solution.
+- **Below Pb, Rs falls.** As pressure drops, some of the gas comes out of solution.
+
+### 11.3 Oil formation volume factor (Bo)
+
+Bo is the volume of oil at reservoir conditions needed to make 1 stock-tank barrel. Unit: rb/STB.
+- **Bo is usually greater than 1** because the oil loses its dissolved gas and shrinks on the way to the stock tank.
+- **For black oils, Bo is below 2 rb/STB.**
+- **Bo is largest at Pb.** At Pb the oil holds all its gas (the most it ever holds), and it is at the lowest pressure it can be while still holding that gas, so it is compressed the least.
+  - Above Pb, rising pressure squeezes the oil, so Bo falls slightly (oil compressibility).
+  - Below Pb, gas leaves the oil, so the oil shrinks and Bo falls.
+
+---
+
+## 12. Equations
+
+```
+Rs_scf_per_stb = V_gas_liberated_scf / V_oil_stock_tank_stb
+Bo_rb_per_stb  = V_oil_reservoir_rb  / V_oil_stock_tank_stb
+```
+
+- **Rs vs producing GOR:** the first equation is the definition of solution GOR (Rs), meaning the gas that was dissolved in the oil. The *producing* GOR measured at the separator can be higher than Rs below Pb, because free gas in the reservoir also flows to the well.
+- Both ratios use stock-tank (standard) conditions: 14.696 psia and 60 °F (see section 8.3).
+
+---
+
+## 13. Correlations for estimating Rs and Bo (Standing)
+
+**Source:** Guo Ch. 2 (Standing's correlations). Confirm the equation numbers against your edition.
+
+When there is no lab PVT report, Rs and Bo are estimated from field data with **correlations**: equations fitted to measured oil samples. Standing's are the classic ones for black oil.
+
+### 13.1 Solution GOR (Rs)
+
+```
+Rs_scf_per_stb = gamma_g * [ (p_psia / 18) * 10**(0.0125 * API) / 10**(0.00091 * t_degF) ] ** 1.2048
+```
+
+### 13.2 Oil formation volume factor (Bo)
+
+```
+Bo_rb_per_stb = 0.9759 + 0.00012 * [ Rs_scf_per_stb * sqrt(gamma_g / gamma_o) + 1.25 * t_degF ] ** 1.2
+```
+
+### 13.3 Inputs
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| p | pressure | psia |
+| t | temperature | °F |
+| API | stock-tank oil gravity | °API |
+| γg (gamma_g) | gas specific gravity | air = 1 |
+| γo (gamma_o) | oil specific gravity, `141.5 / (131.5 + API)` | water = 1 |
+| Rs | solution gas-oil ratio | scf/STB |
+
+### 13.4 Assumptions and validity range
+
+Guo gives the equations without their limits. These come from Standing's
+original data (to be confirmed in McCain Ch. 11, Week 4).
+
+Assumptions:
+- Built from California crude oils. Other oils may differ.
+- Both equations apply only AT OR BELOW Pb.
+  - Above Pb, Rs stays at Rsb (600 scf/STB for Fieldwise); do not use 13.1.
+  - Above Pb, Bo needs the undersaturated equation (oil compressibility), not 13.2.
+- gamma_g is the separator gas gravity.
+- t is in °F, NOT °R. (Easy mistake: gas equations use °R, this one doesn't.)
+
+Validity range (inputs Standing's data covered):
+| Input   | Range           | Fieldwise   | Inside? |
+|---------|-----------------|-------------|---------|
+| p       | 130–7,000 psia  | up to 4,000 | yes     |
+| t       | 100–258 °F      | 200         | yes     |
+| Rs      | 20–1,425 scf/STB| 600         | yes     |
+| API     | 16.5–63.8       | 32          | yes     |
+| gamma_g | 0.59–0.95       | 0.75        | yes     |
