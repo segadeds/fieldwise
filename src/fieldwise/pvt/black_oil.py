@@ -11,6 +11,7 @@ Validity range (inputs Standing's data covered):
 """
 from math import exp
 
+
 def oil_sg_from_api(api_deg: float) -> float:
     """Oil specific gravity (water = 1) from API gravity."""
     return 141.5 / (api_deg + 131.5)
