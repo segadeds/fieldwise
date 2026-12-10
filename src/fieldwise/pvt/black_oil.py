@@ -53,3 +53,11 @@ def bo_undersat_rb_per_stb(p_psia: float, pb_psia: float,
         raise ValueError(f"Pressure {p_psia} psia is below bubble point {pb_psia} psia. use bo_standing_rb_per_stb instead")
     else:
         return bob_rb_per_stb * exp(-co_per_psi * (p_psia - pb_psia))
+
+def oil_density_lbm_per_ft3(rs_scf_per_stb: float, gas_sg: float,
+                            api_deg: float, t_degf: float) -> float:
+    """Oil density at or below pb (Ahmed 1989, from Standing; Guo 2nd ed. Eq. 2.5).
+    rho_oil_lbm_per_ft3 = (62.4 * gamma_o + 0.0136 * Rs_scf_per_stb * gamma_g) / (0.972 + 0.000147 * [ Rs_scf_per_stb * (gamma_g / gamma_o) ** 0.5 + 1.25 * t_degF ] ** 1.175)
+    """
+    return ((62.4*oil_sg_from_api(api_deg)+0.0136*rs_scf_per_stb*gas_sg)) / (0.972+0.000147*(rs_scf_per_stb*(gas_sg/oil_sg_from_api(api_deg))**0.5+1.25*t_degf)**1.175)
+
