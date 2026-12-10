@@ -1,3 +1,15 @@
+"""
+Black oil property correlations from Guo, 2015, Ch. 2.
+Validity range (inputs Standing's data covered):
+| Input   | Range           | 
+|---------|-----------------|
+| p       | 130–7,000 psia  | 
+| t       | 100–258 °F      | 
+| Rs      | 20–1,425 scf/STB| 
+| API     | 16.5–63.8       | 
+| gamma_g | 0.59–0.95       | 
+"""
+
 def oil_sg_from_api(api_deg: float) -> float:
     """Oil specific gravity (water = 1) from API gravity."""
     return 141.5 / (api_deg + 131.5)
@@ -6,7 +18,7 @@ def oil_sg_from_api(api_deg: float) -> float:
 def pb_standing_psia(rsb_scf_per_stb: float, gas_sg: float,
                      api_deg: float, t_degf: float) -> float:
     """Bubble point from Standing's Rs equation (Guo Ch. 2), solved for p.
-    Pb_psia = 18 * (rsb_scf_per_stb / gamma_g) ** (1/1.2048) * 10**(0.0125 * API) * 10**(0.00091 * t_degF)
+    Pb_psia = 18 * (rsb_scf_per_stb / gamma_g) ** (1/1.2048) / 10**(0.0125 * API) * 10**(0.00091 * t_degF)
     """
     return ((rsb_scf_per_stb/gas_sg)**(1/1.2048)) * (18) / ((10**(0.0125*api_deg)) / (10**(0.00091*t_degf)))
 
@@ -17,9 +29,9 @@ def rs_standing_scf_per_stb(p_psia: float, pb_psia: float, rsb_scf_per_stb: floa
     Rs_scf_per_stb = gamma_g * [ (p_psia / 18) * 10**(0.0125 * API) / 10**(0.00091 * t_degF) ] ** 1.2048
     """
     if p_psia >= pb_psia:
-        return gas_sg * ((pb_psia/18) * (10**(0.0125*api_deg) / 10**(0.00091*t_degf)))**1.2048
-    else:
         return rsb_scf_per_stb
+    else:
+        return gas_sg * ((p_psia/18) * (10**(0.0125*api_deg) / 10**(0.00091*t_degf)))**1.2048
+    
 
-print(pb_standing_psia(600, 0.75, 32, 200))
-print(rs_standing_scf_per_stb(4000, 4974, 600, 0.75, 32, 200))
+
