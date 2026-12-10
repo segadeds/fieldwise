@@ -45,5 +45,8 @@ def bo_standing_rb_per_stb(rs_scf_per_stb: float, gas_sg: float,
 
 def bo_undersat_rb_per_stb(p_psia: float, pb_psia: float,
                            bob_rb_per_stb: float, co_per_psi: float) -> float:
-    """Oil FVF above pb, from oil compressibility."""
-    return bob_rb_per_stb * exp(-co_per_psi * (p_psia - pb_psia))
+    """Oil FVF above pb, from oil compressibility. valid at or above pb only"""
+    if p_psia < pb_psia:
+        raise ValueError(f"Pressure {p_psia} psia is below bubble point {pb_psia} psia. use bo_standing_rb_per_stb instead")
+    else:
+        return bob_rb_per_stb * exp(-co_per_psi * (p_psia - pb_psia))
