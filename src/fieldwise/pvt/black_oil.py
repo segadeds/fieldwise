@@ -47,5 +47,3 @@ def bo_undersat_rb_per_stb(p_psia: float, pb_psia: float,
                            bob_rb_per_stb: float, co_per_psi: float) -> float:
     """Oil FVF above pb, from oil compressibility."""
     return bob_rb_per_stb * exp(-co_per_psi * (p_psia - pb_psia))
-
-
