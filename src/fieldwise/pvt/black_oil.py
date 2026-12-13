@@ -9,8 +9,8 @@ Validity range (inputs Standing's data covered):
 | API     | 16.5–63.8       | 
 | gamma_g | 0.59–0.95       | 
 """
-from math import exp
 import warnings
+from math import exp
 
 
 def oil_sg_from_api(api_deg: float) -> float:
