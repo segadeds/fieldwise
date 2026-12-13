@@ -31,3 +31,18 @@ Field extended to 7 wells. W-7 is a sand-prone well. Because of this, the plan's
 - PVT for W-6 uses Rs = 600. The 1,200 is used only for gas rates (Modules 2–3).
 - Settles the D-003 "revisit in Module 1" note. The gas cap stays a flagged teaching
   assumption (not strictly in equilibrium with undersaturated oil).
+
+## D-006: Oil viscosity and compressibility correlations
+
+- Main oil viscosity set: the equations Guo gives in Ch. 2, which are Standing's curve fits
+  to Beal's data (dead oil, undersaturated oil) and Chew & Connally's data (saturated oil).
+  See LEARNING_LOG.md sections 15–17.
+- Why: the Module 1 tests reproduce Guo's Ch. 2 worked examples, so the code must use the
+  same equations as the book.
+- Differs from the plan, which lists Beggs-Robinson and Vasquez-Beggs for viscosity. Those
+  (McCain Ch. 11) are optional, as a cross-check only, not the twin's main set.
+- Dead-oil viscosity is always evaluated at reservoir temperature (200 °F), not 60 °F.
+- Oil compressibility: Vasquez & Beggs (McCain Ch. 11), unless Guo gives one. Because
+  co = A_co / p, undersaturated Bo uses the exact form Bo = Bob * (pb / p) ** A_co rather
+  than a constant co. Assumption: gas_sg = 0.75 used without correcting to 100 psig
+  separator conditions.
