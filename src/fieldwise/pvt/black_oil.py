@@ -10,6 +10,7 @@ Validity range (inputs Standing's data covered):
 | gamma_g | 0.59–0.95       | 
 """
 from math import exp
+import warnings
 
 
 def oil_sg_from_api(api_deg: float) -> float:
@@ -72,12 +73,12 @@ def dead_oil_viscosity_cp(api_deg: float, t_degf: float) -> float:
     if api_deg <= 0:
         raise ValueError(f"API gravity {api_deg} is invalid. Must be > 0.")
     if t_degf < 98 or t_degf > 250:
-        print(f"Warning: Temperature {t_degf} degF is outside the valid range (98-250 degF) for dead oil viscosity correlation.")
+        warnings.warn(f"Temperature {t_degf} degF is outside the valid range (98-250 degF) for dead oil viscosity correlation.", stacklevel=2)
     if api_deg < 10 or api_deg > 52:
-        print(f"Warning: API gravity {api_deg} is outside the valid range (10-52) for dead oil viscosity correlation.")
+        warnings.warn(f"API gravity {api_deg} is outside the valid range (10-52) for dead oil viscosity correlation.", stacklevel=2)
 
-    A = 10**(0.43 + (8.33 / api_deg))
-    return (0.32 + (1.8e7 / (api_deg**4.53))) * (360/t_degf+200) * A
+    A_exp = 10**(0.43 + (8.33 / api_deg))
+    return (0.32 + (1.8e7 / (api_deg**4.53))) * (360/(t_degf+200)) ** A_exp
 
 def saturated_oil_viscosity_cp(mu_od_cp: float, rs_scf_per_stb: float) -> float:
     """Saturated oil viscosity, cp, at or below Pb (Rs = Rsb gives mu_ob).
@@ -91,11 +92,11 @@ def saturated_oil_viscosity_cp(mu_od_cp: float, rs_scf_per_stb: float) -> float:
     if rs_scf_per_stb < 0:
         raise ValueError(f"Solution GOR {rs_scf_per_stb} scf/STB is invalid. Must be >= 0.")
     if rs_scf_per_stb < 51 or rs_scf_per_stb > 3544:
-        print(f"Warning: Solution GOR {rs_scf_per_stb} scf/STB is outside the valid range (51-3,544 scf/STB) for saturated oil viscosity correlation.")
+        warnings.warn(f"Solution GOR {rs_scf_per_stb} scf/STB is outside the valid range (51-3,544 scf/STB) for saturated oil viscosity correlation.", stacklevel=2)
     if mu_od_cp < 0.377 or mu_od_cp > 50:
-        print(f"Warning: Dead oil viscosity {mu_od_cp} cp is outside the valid range (0.377-50 cp) for saturated oil viscosity correlation.")
+        warnings.warn(f"Dead oil viscosity {mu_od_cp} cp is outside the valid range (0.377-50 cp) for saturated oil viscosity correlation.", stacklevel=2)
 
-    a = rs_scf_per_stb(2.2*10**-7*rs_scf_per_stb-7.4*10**-4)
+    a = rs_scf_per_stb*(2.2*10**-7*rs_scf_per_stb-7.4*10**-4)
     c = 8.62*10**-5*rs_scf_per_stb
     d = 1.10*10**-3*rs_scf_per_stb
     e = 3.74*10**-3*rs_scf_per_stb
@@ -116,6 +117,6 @@ def undersaturated_oil_viscosity_cp(
     if p_psia < pb_psia:
         raise ValueError(f"Pressure {p_psia} psia is below bubble point {pb_psia} psia. Use saturated_oil_viscosity_cp instead.")
     if p_psia > 5500:
-        print(f"Warning: Pressure {p_psia} psia is above the valid range (up to about 5,500 psia) for undersaturated oil viscosity correlation.")
+        warnings.warn(f"Pressure {p_psia} psia is above the valid range (up to about 5,500 psia) for undersaturated oil viscosity correlation.", stacklevel=2)
 
     return mu_ob_cp + 0.001 * (p_psia - pb_psia) * (0.024 * mu_ob_cp**1.6 + 0.38 * mu_ob_cp**0.56)
