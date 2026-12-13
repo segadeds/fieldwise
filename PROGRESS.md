@@ -19,3 +19,19 @@
   - CI went red twice from ruff style errors. Now run `uv run ruff check .` before pushing.
 - What I learned:
   -check learning log
+
+## Week 4 (Module 1)
+- Done:
+  - Read Guo (2nd ed.) 2.2.4–2.2.5 and McCain Ch. 11 (Bo above pb, co, viscosity). Summary in LEARNING_LOG.md sections 14–19.
+  - pvt/black_oil.py: dead, saturated and undersaturated oil viscosity (Standing, Guo Eqs. 2.8–2.16), with range warnings.
+  - Tests match Guo Example 2.1 (Table 2.1) and McCain Example 11-12. 64 tests passing.
+  - D-006: viscosity correlation choice; co is an input (assumed 1e-5 1/psi).
+- What broke:
+  - Dead-oil viscosity gave 3,022 cp (brackets, and * instead of **).
+  - Saturated viscosity crashed: missing * before a bracket.
+  - Hand calc: sign error in a gave μob > μod. The "what do I expect?" check would have caught it.
+  - Warnings used print, so tests couldn't catch them. Switched to warnings.warn.
+- What I learned:
+  - Tests first: write the expected hand values before the code.
+- Open:
+  - Read Fieldwise co from McCain Fig. 11-11 (replace the 1e-5 assumption).
