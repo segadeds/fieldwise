@@ -32,17 +32,20 @@ Field extended to 7 wells. W-7 is a sand-prone well. Because of this, the plan's
 - Settles the D-003 "revisit in Module 1" note. The gas cap stays a flagged teaching
   assumption (not strictly in equilibrium with undersaturated oil).
 
-## D-006: Oil viscosity and compressibility correlations
+## D-006: Oil viscosity and compressibility
 
-- Main oil viscosity set: the equations Guo gives in Ch. 2, which are Standing's curve fits
-  to Beal's data (dead oil, undersaturated oil) and Chew & Connally's data (saturated oil).
-  See LEARNING_LOG.md sections 15–17.
-- Why: the Module 1 tests reproduce Guo's Ch. 2 worked examples, so the code must use the
-  same equations as the book.
-- Differs from the plan, which lists Beggs-Robinson and Vasquez-Beggs for viscosity. Those
-  (McCain Ch. 11) are optional, as a cross-check only, not the twin's main set.
+- Oil viscosity: the equations in Guo (2nd ed., 2017), Ch. 2, Eqs. 2.8–2.16, which are
+  Standing's curve fits to Beal's data (dead and undersaturated oil) and Chew & Connally's
+  data (saturated oil). See LEARNING_LOG.md sections 15–17.
+- Why: the tests reproduce Guo's Example Problem 2.1 (Table 2.1, p. 23), so the code must
+  use the same equations as the book. The code matches Table 2.1 to 4 significant figures.
+- Differs from the plan, which lists Beggs-Robinson and Vasquez-Beggs. McCain Ch. 11
+  (2nd ed.) gives viscosity as charts (Figs. 11-13 to 11-15), not those equations. The
+  charts are a rough cross-check only (LEARNING_LOG.md section 18.5).
 - Dead-oil viscosity is always evaluated at reservoir temperature (200 °F), not 60 °F.
-- Oil compressibility: Vasquez & Beggs (McCain Ch. 11), unless Guo gives one. Because
-  co = A_co / p, undersaturated Bo uses the exact form Bo = Bob * (pb / p) ** A_co rather
-  than a constant co. Assumption: gas_sg = 0.75 used without correcting to 100 psig
-  separator conditions.
+- Oil compressibility: co is an INPUT, not calculated. Neither Guo (definition only,
+  Eq. 2.17) nor McCain (chart, Fig. 11-11) gives an equation for it.
+- Bo above Pb: McCain Eq. 11-6, Bo = Bob * exp(co * (pb - p)), with co constant between pb
+  and p (one average value, read at the middle pressure, as in McCain Example 11-16).
+- Fieldwise co = 1e-5 1/psi is an ASSUMED typical value until it is read from McCain
+  Fig. 11-11 (Rs 600, gas_sg 0.75, API 32, T 200 °F, p ≈ 3,400 psia).

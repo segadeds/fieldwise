@@ -314,7 +314,7 @@ Validity range (inputs Standing's data covered):
 
 ## Week 4: Oil viscosity and compressibility (Module 1)
 
-**Source:** Guo, Lyons & Ghalambor (1st ed., 2007), Ch. 2 (oil viscosity: Standing's equations). Add the section and equation numbers from your copy. Oil compressibility correlation (section 18.2): McCain (2nd ed.), Ch. 11 (Vasquez & Beggs), unless Guo gives one; if he does, use his and cite it.
+**Source:** Guo, Lyons & Ghalambor, *Petroleum Production Engineering* (2nd ed., 2017), Ch. 2: section 2.2.4 (oil viscosity, Eqs. 2.8–2.16, p. 21), section 2.2.5 (oil compressibility, Eq. 2.17, p. 22), Example Problem 2.1 and Table 2.1 (p. 23). McCain, *The Properties of Petroleum Fluids* (2nd ed.), Ch. 11, pp. 321–333: Bo above Pb (Eq. 11-6), co chart (Fig. 11-11), viscosity charts (Figs. 11-13 to 11-15).
 **Status:** Learning exercise only. The FIELDWISE twin is not a design tool.
 **Choice of equations:** see DECISIONS.md D-006.
 
@@ -344,7 +344,7 @@ The three build on each other: μod → μob → μo.
 
 Dead oil is oil with **all its dissolved gas removed**, like stock-tank oil. But μod is evaluated at **reservoir temperature** (200 °F for Fieldwise), not at stock-tank temperature (60 °F). It is the starting point for the live-oil viscosities, which are all at reservoir temperature. It depends only on temperature and oil gravity.
 
-**Standing's fit to Beal's data (Guo Ch. 2):**
+**Standing's fit to Beal's data (Guo Eqs. 2.8–2.9):**
 
 ```
 A_exp    = 10 ** (0.43 + 8.33 / API_deg)
@@ -362,7 +362,7 @@ mu_od_cp = (0.32 + 1.8e7 / API_deg**4.53) * (360 / (t_degF + 200)) ** A_exp
 
 Bubble point viscosity is the viscosity of the oil at its bubble point, when it holds all of its dissolved gas. The dissolved gas thins the oil, so **μob is lower than μod**.
 
-**Standing's fit to Chew & Connally's data (Guo Ch. 2):**
+**Standing's fit to Chew & Connally's data (Guo Eqs. 2.10–2.15):**
 
 ```
 a = Rs_scf_per_stb * (2.2e-7 * Rs_scf_per_stb - 7.4e-4)
@@ -388,7 +388,7 @@ Undersaturated viscosity is the viscosity when the oil is **above** its bubble p
 
 So viscosity is **lowest at Pb**, the opposite of Bo, which is highest at Pb (section 11.3).
 
-**Standing's fit to Beal's data (Guo Ch. 2):**
+**Standing's fit to Beal's data (Guo Eq. 2.16):**
 
 ```
 mu_o_cp = mu_ob_cp + 0.001 * (p_psia - pb_psia) * (0.024 * mu_ob_cp**1.6 + 0.38 * mu_ob_cp**0.56)
@@ -401,7 +401,7 @@ mu_o_cp = mu_ob_cp + 0.001 * (p_psia - pb_psia) * (0.024 * mu_ob_cp**1.6 + 0.38 
 
 ## 18. Oil compressibility (co)
 
-### 18.1 Definition
+### 18.1 Definition (Guo Eq. 2.17; McCain Eq. 8-9)
 
 Oil compressibility is how much the oil's volume shrinks for each psi of extra pressure, at constant temperature. Unit: **1/psi**.
 
@@ -410,48 +410,41 @@ co = -(1 / Bo) * (dBo / dp)   at constant T
 ```
 
 - **Why the minus sign:** above Pb, raising the pressure squeezes the oil, so Bo falls (dBo/dp is negative). The minus sign makes co a positive number.
-- **This form applies above Pb only.** Below Pb, gas comes out of solution as pressure falls, which changes the volume far more than squeezing the liquid does. That needs a different equation.
-- **Why the twin needs it:** above Pb, section 13.2 no longer gives Bo (section 13.4). Bo is found from its bubble point value (Bob) and co instead.
+- **This form applies above Pb only.** Below Pb, gas comes out of solution as pressure falls, which changes the volume far more than squeezing the liquid does. McCain gives a separate chart for that (Fig. 11-12).
+- Guo gives only the definition, no correlation: co "is measured from PVT labs" (p. 22).
 
-### 18.2 Vasquez & Beggs correlation for co (McCain Ch. 11)
+### 18.2 Bo above the bubble point (McCain Eq. 11-6, p. 321)
 
-> **NOT YET VERIFIED.** Sections 18.2 and 18.3 were added by Claude, not taken from my reading. Check them against McCain Ch. 11 (or another book) and note the page before using them in code or tests. The definition in 18.1 and the constant-co Bo form also appear in PetroWiki, "Isothermal compressibility of oil".
-
-```
-A_co = (-1433 + 5 * Rsb_scf_per_stb + 17.2 * t_degF - 1180 * gamma_g_100 + 12.61 * API_deg) / 1e5
-
-co_per_psi = A_co / p_psia
-```
-
-- `gamma_g_100` is the gas gravity at a separator pressure of 100 psig. **Assumption:** Fieldwise uses gas_sg = 0.75 here, without correcting it for separator conditions.
-- t in **°F**, p in **psia**, Rsb in scf/STB.
-- `A_co` is named so it doesn't clash with `A_exp` (section 15) or `a` (section 16).
-
-### 18.3 co is NOT constant
-
-`p` sits in the denominator: **co = A_co / p**. So co gets smaller as the pressure rises. It is not constant between Pb and p.
-
-**Option 1: constant co (approximation).** Pick one co value, for example at p or at the average of Pb and p:
+Integrate the definition from Pb up to p, holding co constant:
 
 ```
 Bo_rb_per_stb = Bob_rb_per_stb * exp(co_per_psi * (pb_psia - p_psia))
 ```
 
-**Option 2: exact for this correlation.** Put co = A_co / p into the definition and integrate from Pb to p:
+- At p = Pb, Bo = Bob. That is the check for the code.
+- **Assumption: co is constant between Pb and p.** McCain uses one average co for the whole pressure range, read at the middle pressure (Example 11-16: p = (5000 + 4000)/2 + 14.7 psia).
+- **Book check (McCain Example 11-12, p. 322):** Bob = 1.467 rb/STB, co = 15.4e-6 1/psi, Pb = 2,635 psia, p = 5,015 psia → Bo = 1.414 rb/STB.
 
-```
--(dBo / Bo) = A_co * (dp / p)
-ln(Bo / Bob) = -A_co * ln(p / pb)
+### 18.3 Where co comes from
 
-Bo_rb_per_stb = Bob_rb_per_stb * (pb_psia / p_psia) ** A_co
-```
-
-- At p = Pb both give Bo = Bob. That is the check for your code.
-- Liquids are only slightly compressible, so co is small (of the order of 10⁻⁵ 1/psi) and Bo changes only a little above Pb. For Fieldwise the two options differ by well under 1 %. The exact form is no harder to code, so prefer it.
+- McCain gives co above Pb as a **chart** (Fig. 11-11, p. 327), not an equation. Inputs: Rs, gas gravity, API, reservoir T and pressure. McCain says its results are "generally low, by as much as 50 percent at high pressures", and get better near Pb (p. 326).
+- **Fieldwise co:** still the assumed **1e-5 1/psi** (typical black-oil value). To replace it, read Fig. 11-11 at Rs = 600 scf/STB, gas_sg = 0.75, API = 32, T = 200 °F, and the middle pressure (2,798 + 4,000)/2 ≈ 3,400 psia.
 
 ### 18.4 How black_oil.py handles co now
 
-- *(Fill in: does the Week 3 undersaturated Bo calculate co, or use an assumed number? If assumed, what value and where did it come from?)*
+- `bo_undersat_rb_per_stb` takes co as an **input** (it does not calculate it). The Fieldwise tests use the assumed 1e-5 1/psi.
+
+### 18.5 Cross-check: Guo's equations vs McCain's charts
+
+For McCain's oil (API 40.7, T 220 °F, Rs 768 scf/STB, Pb 2,635 psia), Guo's equations and McCain's charts (Examples 11-18 and 11-19) give:
+
+| Property | Guo equations | McCain charts |
+|---|---|---|
+| μod | 0.64 cp | 1.15 cp |
+| μob | 0.28 cp | 0.36 cp |
+| μo at 5,015 psia | 0.72 cp | 0.46 cp |
+
+They differ by up to about 50 %. McCain warns that chart viscosities are "only of the correct order of magnitude" (p. 333). This is why viscosity from a correlation is a rough estimate, and lab data take priority.
 
 ---
 
@@ -463,7 +456,7 @@ Bo_rb_per_stb = Bob_rb_per_stb * (pb_psia / p_psia) ** A_co
 - μod is evaluated at reservoir temperature (section 15).
 - Errors stack up through the chain μod → μob → μo. Dead oil viscosity is the least reliable step (errors of tens of percent are common).
 - The three viscosity equations come from two different data sets (Beal; Chew & Connally), and from a different data set than Standing's Rs, Pb and Bo.
-- Gas gravity in the co correlation is not corrected to 100 psig separator conditions (section 18.2).
+- co is constant between Pb and p, and for Fieldwise it is an assumed value (sections 18.2–18.3).
 
 Commonly quoted data ranges:
 
@@ -474,17 +467,6 @@ Commonly quoted data ranges:
 | Saturated (μob), Chew & Connally | Rs | 51–3,544 scf/STB | 600 | yes |
 | Saturated (μob), Chew & Connally | t | 72–292 °F | 200 | yes |
 | Undersaturated (μo), Beal | p | up to about 5,500 psia | up to 4,000 | yes |
-| co, Vasquez & Beggs | p | about 140–9,500 psia | 2,798–4,000 | yes |
-| co, Vasquez & Beggs | API | about 15–60 | 32 | yes |
-| co, Vasquez & Beggs | gas gravity | about 0.51–1.35 | 0.75 | yes |
 
-Confirm the co ranges against McCain Ch. 11 and note the page.
+Guo gives no validity ranges for the viscosity equations; these come from the original data sets.
 
----
-
-## 20. Self-check questions (answer in your own words)
-
-1. Why does dissolved gas make oil *less* viscous, but higher pressure above Pb makes it *more* viscous?
-   - *(Your answer)*
-2. At what pressure is Fieldwise oil easiest to flow, and why does that matter for a well producing near the bubble point?
-   - *(Your answer)*

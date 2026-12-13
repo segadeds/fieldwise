@@ -133,6 +133,21 @@ def test_no_warnings_for_fieldwise_inputs():
         undersaturated_oil_viscosity_cp(mu_ob_cp, 4000, PB_PSIA)
 
 
-# --- Book check (to add) -------------------------------------------------------
-# TODO: reproduce the oil viscosity worked example in Guo (2nd ed., 2017), Ch. 2,
-# if the book has one. Put the inputs, page number and book answer here.
+# --- Book check: Guo et al., 2nd ed. (2017), Example Problem 2.1, Table 2.1, p. 23 ---
+# Inputs: API = 35, T = 140 degF, Rs = 600 scf/STB, pb = 2,745 psia, p = 4,475 psia.
+# Book answers: mu_od = 2.7956 cp, mu_ob = 0.8498 cp, mu_o = 1.4819 cp.
+
+
+def test_guo_example_2_1_dead_oil_viscosity():
+    assert dead_oil_viscosity_cp(35, 140) == pytest.approx(2.7956, rel=1e-3)
+
+
+def test_guo_example_2_1_bubble_point_viscosity():
+    # Starts from the book's mu_od, so this test checks only Eqs. 2.10-2.15.
+    assert saturated_oil_viscosity_cp(2.7956, 600) == pytest.approx(0.8498, rel=1e-3)
+
+
+def test_guo_example_2_1_undersaturated_viscosity():
+    # Starts from the book's mu_ob, so this test checks only Eq. 2.16.
+    mu_o_cp = undersaturated_oil_viscosity_cp(0.8498, 4475, 2745)
+    assert mu_o_cp == pytest.approx(1.4819, rel=1e-3)

@@ -109,3 +109,13 @@ def test_guo_example_2_1_oil_sg():
 def test_guo_example_2_1_density():
     rho_oil_lbm_per_ft3 = oil_density_lbm_per_ft3(600, 0.77, 35, 140)
     assert rho_oil_lbm_per_ft3 == pytest.approx(44.90, rel=0.001)
+
+
+# --- Book check: McCain, 2nd ed., Example 11-12, p. 322 (Eq. 11-6) ---
+# Inputs: Bob = 1.467 rb/STB, co = 15.4e-6 1/psi, pb = 2,635 psia, p = 5,015 psia.
+# Book answer: Bo = 1.414 rb/STB.
+
+
+def test_mccain_example_11_12_bo_above_pb():
+    bo_rb_per_stb = bo_undersat_rb_per_stb(5015, 2635, 1.467, 15.4e-6)
+    assert bo_rb_per_stb == pytest.approx(1.414, rel=1e-3)
