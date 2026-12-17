@@ -115,3 +115,9 @@ def test_mu_g_fieldwise_reservoir():
 def test_mu_g_returns_mu1_below_ppr_1():
     # Separator (ppr ~0.25): Dempsey is outside its range, so mu_g = mu1.
     assert mu_g_cp(0.012065, 0.25, 1.645) == pytest.approx(0.012065)
+
+def test_gas_density_matches_guo_table_2_5():
+    # Guo Table 2.5 (p. 30): 2,000 psia, 200 degF, gamma_g 0.7, z 0.836184 -> 6.849296 lbm/ft3.
+    # (Example 2.5's text says 0.65 / 5,000 psia / 180 degF; the table shows these inputs.)
+    rho = rho_g_lbm_per_ft3(0.7, 0.836184, 2000.0, 200.0)
+    assert rho == pytest.approx(6.849296, rel=1e-3)
