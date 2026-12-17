@@ -73,3 +73,48 @@ def rho_g_lbm_per_ft3(gamma_g, z, p_psia, t_degF):
         raise ValueError(f"Pressure {p_psia} psia is invalid. Must be > 0.")
     t_degR = t_degF + DEGF_TO_DEGR
     return 28.97 * gamma_g * p_psia / (z * 10.73 * t_degR)
+
+def mu1_hc_cp(gamma_g, t_degF):
+    """Gas viscosity at atmospheric pressure, sweet gas (Carr et al.).
+
+    mu1 = 8.188e-3 - 6.15e-3 * log10(gamma_g) + (1.709e-5 - 2.062e-6 * gamma_g) * t_degF
+    """
+    return 8.188e-3 - 6.15e-3 * math.log10(gamma_g) + (1.709e-5 - 2.062e-6 * gamma_g) * t_degF
+
+
+def mu_g_cp(mu1_cp, ppr, tpr):
+    """Gas viscosity at pressure (Dempsey correction).
+
+    mu_r = (Dempsey polynomial in ppr and Tpr, a0-a15)
+    mu_g = mu1 / Tpr * exp(mu_r)
+
+    Valid: ppr 1-20, Tpr 1.2-3. Below ppr 1, returns mu1.
+    """
+    if ppr < 1:
+        return mu1_cp
+    if ppr > 20:
+        warnings.warn(f"ppr {ppr} is outside the valid range (1-20) for Dempsey correction.", stacklevel=2)
+    if tpr < 1.2 or tpr > 3:
+        warnings.warn(f"Tpr {tpr} is outside the valid range (1.2-3) for Dempsey correction.", stacklevel=2)
+    a0 = -2.46211820
+    a1 = 2.97054714
+    a2 = -0.28626405
+    a3 = 0.00805420
+    a4 = 2.80860949
+    a5 = -3.49803305
+    a6 = 0.36037302
+    a7 = -0.01044324
+    a8 = -0.79338568
+    a9 = 1.39643306
+    a10 = -0.14914493
+    a11 = 0.00441016
+    a12 = 0.08393872
+    a13 = -0.18640885
+    a14 = 0.02033679
+    a15 = -0.00060958
+    mu_r = (a0 + a1*ppr + a2*ppr**2 + a3*ppr**3 + tpr * (a4 + a5*ppr + a6*ppr**2 + a7*ppr**3)
+        + tpr**2 * (a8 + a9*ppr + a10*ppr**2 + a11*ppr**3)
+        + tpr**3 * (a12 + a13*ppr + a14*ppr**2 + a15*ppr**3)
+    )
+    mu_g = mu1_cp / tpr * math.exp(mu_r) 
+    return mu_g

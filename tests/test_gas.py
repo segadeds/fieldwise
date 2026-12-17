@@ -3,6 +3,8 @@ import pytest
 
 from fieldwise.pvt.gas import (
     bg_ft3_per_scf,
+    mu1_hc_cp,
+    mu_g_cp,
     pseudo_critical_from_sg,
     rho_g_lbm_per_ft3,
     z_brill_beggs,
@@ -89,3 +91,27 @@ def test_bg_and_density_raise_for_zero_pressure():
         bg_ft3_per_scf(0.886, 0.0, 200.0)
     with pytest.raises(ValueError):
         rho_g_lbm_per_ft3(0.75, 0.886, 0.0, 200.0)
+
+def test_mu1_hc_matches_guo_table_2_3():
+    # Uncorrected (hydrocarbon) gas viscosity at 14.7 psia, gamma_g 0.65, 180 degF.
+    assert mu1_hc_cp(0.65, 180.0) == pytest.approx(0.012174, rel=1e-3)
+
+
+def test_mu_g_matches_guo_example_2_3():
+    # Table 2.3 gives the corrected mu1 for its sour gas, so feed it in directly.
+    ppr = 10000.0 / 697.164
+    tpr = (180.0 + 459.67) / 345.357
+    assert mu_g_cp(0.013380, ppr, tpr) == pytest.approx(0.035843, rel=5e-3)
+
+
+def test_mu_g_fieldwise_reservoir():
+    mu1 = mu1_hc_cp(0.75, 200.0)
+    assert mu1 == pytest.approx(0.012065, rel=1e-3)
+    ppc_psia, tpc_degR = pseudo_critical_from_sg(0.75)
+    mu_g = mu_g_cp(mu1, 4000.0 / ppc_psia, (200.0 + 459.67) / tpc_degR)
+    assert mu_g == pytest.approx(0.02348, rel=2e-3)
+
+
+def test_mu_g_returns_mu1_below_ppr_1():
+    # Separator (ppr ~0.25): Dempsey is outside its range, so mu_g = mu1.
+    assert mu_g_cp(0.012065, 0.25, 1.645) == pytest.approx(0.012065)
