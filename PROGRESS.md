@@ -33,5 +33,4 @@
   - Warnings used print, so tests couldn't catch them. Switched to warnings.warn.
 - What I learned:
   - Tests first: write the expected hand values before the code.
-- Open:
-  - Read Fieldwise co from McCain Fig. 11-11 (replace the 1e-5 assumption).
+

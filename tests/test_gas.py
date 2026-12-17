@@ -1,0 +1,79 @@
+
+import pytest
+
+from fieldwise.pvt.gas import (
+    bg_ft3_per_scf,
+    pseudo_critical_from_sg,
+    rho_g_lbm_per_ft3,
+    z_brill_beggs,
+)
+
+# --- Fieldwise inputs (field.yaml) -------------------------------------------
+GAMMA_G = 0.75
+T_RES_DEGF = 200.0
+P_RES_PSIA = 4000.0
+
+
+PPC_EXPECTED_PSIA = 665.6
+TPC_EXPECTED_DEGR = 401.0
+Z_FIELDWISE_EXPECTED = 0.886          # Brill-Beggs at 4,000 psia, 200 degF
+BG_EXPECTED_FT3_PER_SCF = 0.004135     # 0.0283 * z * T_degR / p, z = 0.886
+RHO_G_EXPECTED_LBM_PER_FT3 = 13.86     # 28.97 * gamma_g * p / (z * 10.73 * T_degR), z = 0.886
+
+# --- Guo Example 2.4, Table 2.4 (p. 29) --------------------------------------
+# Table 2.4 prints ppr and Tpr rounded (7.17, 1.95), so z from these rounded
+# inputs differs from the table's 0.9960 by about 0.2 %. Tolerance is rel=2e-3.
+# Note: Tpr = 1.95 does not match the stated inputs (180 degF, Tpc 345 degR gives
+# Tpr = 1.85). So this test feeds the table's ppr and Tpr straight into z.
+EX24_PPR = 7.17
+EX24_TPR = 1.95
+EX24_Z_BRILL_BEGGS = 0.9960
+
+
+def test_pseudo_critical_from_sg():
+    ppc_psia, tpc_degR = pseudo_critical_from_sg(GAMMA_G)
+    assert ppc_psia == pytest.approx(PPC_EXPECTED_PSIA, rel=1e-3)
+    assert tpc_degR == pytest.approx(TPC_EXPECTED_DEGR, rel=1e-3)
+
+
+def test_z_brill_beggs_matches_guo_example_2_4():
+    # Use the book's ppr and Tpr directly, so this tests z only
+    # (not the pseudo-critical step).
+    z = z_brill_beggs(EX24_PPR, EX24_TPR)
+    assert z == pytest.approx(EX24_Z_BRILL_BEGGS, rel=2e-3)
+
+
+def test_z_brill_beggs_fieldwise_reservoir():
+    ppc_psia, tpc_degR = pseudo_critical_from_sg(GAMMA_G)
+    ppr = P_RES_PSIA / ppc_psia
+    tpr = (T_RES_DEGF + 459.67) / tpc_degR
+    z = z_brill_beggs(ppr, tpr)
+    assert z == pytest.approx(Z_FIELDWISE_EXPECTED, rel=2e-3)
+
+
+def test_z_goes_to_one_at_low_pressure():
+    # Ideal-gas limit: as ppr -> 0, z -> 1.
+    z = z_brill_beggs(0.01, 1.645)
+    assert z == pytest.approx(1.0, abs=0.005)
+
+
+def test_bg_fieldwise_reservoir():
+    bg = bg_ft3_per_scf(Z_FIELDWISE_EXPECTED, P_RES_PSIA, T_RES_DEGF)
+    assert bg == pytest.approx(BG_EXPECTED_FT3_PER_SCF, rel=1e-3)
+
+
+def test_gas_density_fieldwise_reservoir():
+    rho = rho_g_lbm_per_ft3(GAMMA_G, Z_FIELDWISE_EXPECTED, P_RES_PSIA, T_RES_DEGF)
+    assert rho == pytest.approx(RHO_G_EXPECTED_LBM_PER_FT3, rel=1e-3)
+
+
+def test_z_brill_beggs_warns_outside_tpr_range():
+    # Tpr 1.1 is below the commonly quoted range (1.2-2.4), but the maths still works.
+    with pytest.warns(UserWarning):
+        z_brill_beggs(2.0, 1.1)
+
+
+def test_z_brill_beggs_raises_below_tpr_0_92():
+    # Below Tpr = 0.92 the square root in A fails.
+    with pytest.raises(ValueError):
+        z_brill_beggs(2.0, 0.9)

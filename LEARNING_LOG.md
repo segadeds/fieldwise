@@ -470,3 +470,217 @@ Commonly quoted data ranges:
 
 Guo gives no validity ranges for the viscosity equations; these come from the original data sets.
 
+---
+
+## Week 5: Natural gas and produced water (Module 1)
+
+**Source:** McCain, *The Properties of Petroleum Fluids* (2nd ed.), Ch. 6 (dry gases); Guo Ch. 2, section 2.3.
+
+**Units in this section:** p in psia and T in **°R** (`°R = °F + 459.67`, section 8.3). The one exception is water viscosity (section 28), which takes °F.
+
+---
+
+## 20. Dry gas and specific gravity
+
+Dry gases are easier to process because they produce no condensate. A dry gas stays all gas in the reservoir and at the separator, so it never reaches its dew point on the way to surface.
+
+**Specific gravity of gas (γg)** is the apparent molecular weight of the gas divided by the molecular weight of air. The apparent molecular weight is the sum of the component molecular weights, each weighted by its mole fraction y.
+
+```
+MW_a_lbm_per_lbmol = sum(y_i * MW_i)
+gamma_g            = MW_a_lbm_per_lbmol / 28.97
+```
+
+---
+
+## 21. Pseudo-critical pressure and temperature
+
+Each compound has a true critical pressure and temperature. The mixture value is called "pseudo"-critical.
+
+**From the gas composition:**
+
+```
+ppc_psia = sum(y_i * pc_i_psia)
+Tpc_degR = sum(y_i * Tc_i_degR)
+```
+
+**From the gas specific gravity:**
+
+```
+ppc_psia = 709.604 - 58.718 * gamma_g
+Tpc_degR = 170.491 + 307.344 * gamma_g
+```
+
+**Validity range:** H2S < 3%, N2 < 5%, total inorganic compounds < 7%.
+
+### 21.1 Correction for impurities (Wichert-Aziz)
+
+```
+A = y_H2S + y_CO2
+B = y_H2S
+eps3_degR = 120 * (A**0.9 - A**1.6) + 15 * (B**0.5 - B**4.0)
+
+Tpc_corr_degR = Tpc_degR - eps3_degR
+ppc_corr_psia = ppc_psia * Tpc_corr_degR / (Tpc_degR + B * (1 - B) * eps3_degR)
+```
+
+- A and B are mole fractions (0.02, not 2%).
+- With no H2S or CO2, eps3 = 0 and nothing changes. That is a useful check for the code.
+
+### 21.2 Mixture pseudo-criticals with impurities included
+
+```
+ppc_psia = 678 - 50 * (gamma_g - 0.5) - 206.7 * y_N2 + 440 * y_CO2 + 606.7 * y_H2S
+Tpc_degR = 326 + 315.7 * (gamma_g - 0.5) - 240 * y_N2 - 83.3 * y_CO2 + 133.3 * y_H2S
+```
+
+### 21.3 Pseudo-reduced pressure and temperature
+
+```
+ppr = p_psia / ppc_psia
+Tpr = T_degR / Tpc_degR
+```
+
+Both have no unit. Using °F for T gives a wrong Tpr.
+
+---
+
+## 22. Gas viscosity (μg)
+
+Dynamic viscosity (μg) is the one commonly used. Kinematic viscosity (νg) is the dynamic viscosity divided by the gas density.
+
+```
+nu_g = mu_g / rho_g
+mu_g_cp = sum(mu_g_i_cp * y_i * sqrt(MW_i)) / sum(y_i * sqrt(MW_i))
+```
+
+**Validity:** the mixing rule is for low (atmospheric) pressure. At reservoir pressure it needs a further correction, which is not in these notes yet.
+
+---
+
+## 23. Gas compressibility factor (z)
+
+z shows how much a real gas deviates from an ideal gas at a given pressure and temperature. It has no unit.
+
+```
+p_psia * V_ft3 = n_lbmol * z * R * T_degR      # R = 10.73 psia·ft3/(lb-mol·°R)
+```
+
+### 23.1 From lab measurements (Guo Eq. 2.44)
+
+```
+z = (p1_psia / 14.7) * (V1 / V0)
+```
+
+V0 and V1 are the volumes of the same gas at 14.7 psia and at p1, at constant temperature.
+
+With no lab data, z comes from the Standing-Katz chart, or from a correlation that reproduces it. Both correlations below need only ppr and Tpr (section 21.3).
+
+### 23.2 Brill and Beggs (Guo 2nd ed., Eqs. 2.45–2.51, p. 28)
+
+Gives z directly, with no iteration. Guo calls it accurate enough for many engineering calculations.
+
+```
+A = 1.39 * (Tpr - 0.92)**0.5 - 0.36 * Tpr - 0.10
+E = 9 * (Tpr - 1)
+B = (0.62 - 0.23 * Tpr) * ppr + (0.066 / (Tpr - 0.86) - 0.037) * ppr**2 + 0.32 * ppr**6 / 10**E
+C = 0.132 - 0.32 * log10(Tpr)
+F = 0.3106 - 0.49 * Tpr + 0.1824 * Tpr**2
+D = 10**F
+
+z = A + (1 - A) / exp(B) + C * ppr**D
+```
+
+- The log in C is **base 10** (`math.log10`, not `math.log`).
+- Work out E before B, and F before D, because each feeds the other.
+- **Validity range (commonly quoted; Guo's page gives none):** Tpr 1.2 to 2.4, ppr up to about 13. Below Tpr = 0.92 the square root fails.
+
+### 23.3 Hall and Yarborough (Guo 2nd ed., Eqs. 2.52–2.57, p. 28)
+
+Guo describes this one as more accurate. It needs iteration, because Y cannot be written on its own.
+
+```
+tr = 1 / Tpr
+A  = 0.06125 * tr * exp(-1.2 * (1 - tr)**2)
+B  = tr * (14.76 - 9.76 * tr + 4.58 * tr**2)
+C  = tr * (90.7 - 242.2 * tr + 42.4 * tr**2)
+D  = 2.18 + 2.82 * tr
+
+Solve for Y (the reduced density, between 0 and 1):
+f(Y) = (Y + Y**2 + Y**3 - Y**4) / (1 - Y)**3 - A * ppr - B * Y**2 + C * Y**D = 0
+
+z = A * ppr / Y
+```
+
+---
+
+## 24. Gas density (ρg)
+
+Gas density depends on pressure and temperature because gas is compressible.
+
+```
+rho_g_lbm_per_ft3 = MW_a_lbm_per_lbmol * p_psia / (z * 10.73 * T_degR)
+```
+
+---
+
+## 25. Gas formation volume factor (Bg) and expansion factor (E)
+
+Bg is the gas volume at reservoir conditions divided by its volume at standard conditions. E is 1 / Bg.
+
+```
+Bg_ft3_per_scf = 0.0283  * z * T_degR / p_psia
+Bg_rb_per_scf  = 0.00504 * z * T_degR / p_psia
+
+E_scf_per_ft3 = 35.3   * p_psia / (z * T_degR)
+E_scf_per_rb  = 198.32 * p_psia / (z * T_degR)
+```
+
+**Check:** 1 / 0.0283 = 35.3, and 35.3 × 5.615 ft³/bbl ≈ 198.
+
+---
+
+## 26. Gas compressibility (cg)
+
+```
+cg_per_psi = -(1 / V) * (dV / dp)          at constant T
+           = 1 / p_psia - (1 / z) * (dz / dp)
+```
+
+- Volume falls as pressure rises, so the minus sign makes cg positive, the same as for co (section 18).
+- Don't confuse cg (unit 1/psi) with z (no unit).
+
+---
+
+## 27. Produced water density (ρw)
+
+Pure water is 62.4 lbm/ft³. Produced water is denser because of salts and impurities.
+
+```
+rho_w_lbm_per_ft3 = 62.4 + 0.48 * Cs_percent
+```
+
+- Cs is dissolved solids in **percent** (20 for 20%), not a fraction or ppm. Read here as percent by weight.
+- The result is the brine density at standard conditions.
+
+---
+
+## 28. Water viscosity (μw)
+
+```
+mu_w_cp = 70.42 / t_degF
+```
+
+- t is in **°F**, not °R.
+- **Open:** validity range not noted yet. Check Guo.
+
+---
+
+## 29. Water formation volume factor (Bw) and compressibility (cw)
+
+```
+Bw_rb_per_stb = V_reservoir / V_stock_tank
+cw_per_psi    = -(1 / V) * (dV / dp)       at constant T
+```
+
+These are definitions only.
