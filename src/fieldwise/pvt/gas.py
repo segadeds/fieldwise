@@ -40,7 +40,7 @@ def z_brill_beggs(ppr, tpr):
         warnings.warn(f"Tpr {tpr} is outside the valid range (1.2-2.4) for Brill-Beggs correlation.", stacklevel=2)
     if ppr > 13:
         warnings.warn(f"ppr {ppr} is outside the valid range (0-13) for Brill-Beggs correlation.", stacklevel=2)
-    if ppr < 0: 
+    if ppr < 0:
         raise ValueError(f"ppr {ppr} is invalid. Must be >= 0 for Brill-Beggs correlation.")
 
     A = 1.39 * (tpr - 0.92)**0.5 - 0.36 * tpr - 0.10

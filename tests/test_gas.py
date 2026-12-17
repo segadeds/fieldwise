@@ -77,3 +77,15 @@ def test_z_brill_beggs_raises_below_tpr_0_92():
     # Below Tpr = 0.92 the square root in A fails.
     with pytest.raises(ValueError):
         z_brill_beggs(2.0, 0.9)
+
+
+def test_z_brill_beggs_raises_for_negative_ppr():
+    with pytest.raises(ValueError):
+        z_brill_beggs(-1.0, 1.645)
+
+
+def test_bg_and_density_raise_for_zero_pressure():
+    with pytest.raises(ValueError):
+        bg_ft3_per_scf(0.886, 0.0, 200.0)
+    with pytest.raises(ValueError):
+        rho_g_lbm_per_ft3(0.75, 0.886, 0.0, 200.0)
