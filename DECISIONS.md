@@ -84,3 +84,27 @@ Field extended to 7 wells. W-7 is a sand-prone well. Because of this, the plan's
   about 1.03 at 4,000 psia and 200 °F, so the assumption is about 3 % low.
 - Guo gives no validity ranges and no worked example for water, so the tests check the
   equations against known values instead of a book example.
+
+## D-009: Module 1 gate (book checks)
+
+Gate: "every correlation matches its worked example within a stated tolerance, and the
+Fieldwise bubble point is recorded in DECISIONS.md." Checked on 17 Dec 2026, 85 tests passing.
+
+- Book checks in the tests:
+  - Oil gravity, oil density, dead/saturated/undersaturated oil viscosity: Guo Example 2.1,
+    Table 2.1 (rel 1e-3).
+  - Bo above pb: McCain Example 11-12 (rel 1e-3).
+  - z (Brill-Beggs): Guo Table 2.4 (rel 2e-3; the table rounds ppr and Tpr).
+  - Gas viscosity (mu1 and Dempsey): Guo Table 2.3 (rel 1e-3 and 5e-3).
+  - Gas density: Guo Table 2.5 (rel 1e-3).
+- No worked example in Guo Ch. 2, so checked against Fieldwise values only:
+  - Standing pb, Rs, Bo below pb. Example 2.1's pb (2,745 psia) is given lab data; Standing
+    gives 2,215 psia for that oil (about 19 % lower), so it can't be a test.
+  - Pseudo-criticals from gas gravity (Eqs. 2.22-2.23) and Bg (Eq. 2.62).
+  - Water density and viscosity (D-008).
+- Fieldwise bubble point: recorded in D-005 (2,798 psia).
+- Book slips found: Table 2.4's Tpr (1.95) doesn't match its 180 °F input (gives 1.85);
+  Table 2.5's inputs don't match the text of Example 2.5.
+- Result: gate passed. Module 2 can start.
+- Still open (not part of the gate): the Standing functions list their validity range in
+  the module docstring but don't warn; co is still the assumed 1e-5 1/psi.

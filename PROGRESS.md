@@ -36,16 +36,17 @@
 - Open:
   - Read Fieldwise co from McCain Fig. 11-11 (replace the 1e-5 assumption).
 
-## Week 5 (Module 1)
+## Week 5 (Module 1) — Module 1 gate passed
 - Done:
   - Read McCain Ch. 6 and Guo (2nd ed.) sections 2.3–2.4 (gas and produced water). Summary in LEARNING_LOG.md sections 20–29.
   - Fieldwise gas at 4,000 psia, 200 °F: z = 0.886 (Brill-Beggs), 0.899 (Hall-Yarborough), 0.88 (Standing-Katz chart). Gas expands about 27 times from reservoir to separator.
   - pvt/gas.py: pseudo-criticals, z (Brill-Beggs), Bg, gas density, gas viscosity (Carr-Kobayashi-Burrows with Dempsey).
   - pvt/water.py: water density and viscosity; Bw assumed 1.0.
-  - Tests match Guo Table 2.4 (z) and Table 2.3 (gas viscosity). 84 tests passing.
+  - Tests match Guo Table 2.4 (z), Table 2.3 (gas viscosity) and Table 2.5 (gas density). 85 tests passing.
   - D-007: Brill-Beggs for z (no iteration; Guo, not DAK). Fieldwise gas assumed sweet.
   - D-008: water from Guo Eqs. 2.69–2.70; salinity assumed 3 %; Bw assumed 1.0.
   - Fluid lab page live: sliders, Rs/Bo/μo/z against pressure with pb marked, table at reservoir and separator, validity warnings.
+  - D-009: Module 1 gate passed. Lists which correlations have a book check and which Guo gives no example for.
 - What broke:
   - Hall-Yarborough spreadsheet kept an old Y (macro didn't run), giving z = 2.4 and 0.09.
   - Low-pressure solve stopped early: f(Y) looked small but was 7 % of A × ppr.
@@ -54,10 +55,12 @@
 - What I learned:
   - A solver can finish and still be wrong. Check f(Y) against the size of the terms.
   - Book examples can be wrong: Guo Table 2.4's Tpr doesn't match its stated temperature.
+  - Correlations vs lab: for Guo Example 2.1's oil, Standing's pb is 2,215 psia against a lab value of 2,745 psia.
 - Open:
   - Read Fieldwise co from McCain Fig. 11-11 (still the 1e-5 assumption).
   - Separator temperature is not in field.yaml; the Fluid lab separator row uses reservoir temperature.
+  - Standing functions (pb, Rs, Bo, oil density) don't warn outside their validity range yet.
 
 ## Next
-- Week 5 buffer: Module 1 "done when" check, then the co reading.
+- Week 5 buffer: Standing range warnings, then the co reading.
 - Week 6 (Module 2): wells and nodal analysis.
