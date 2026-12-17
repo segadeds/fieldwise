@@ -1,3 +1,7 @@
+"""
+Natural gas properties. Guo (2nd ed.) Ch. 2, section 2.3. Method: D-007.
+"""
+
 import math
 import warnings
 
@@ -34,8 +38,10 @@ def z_brill_beggs(ppr, tpr):
         raise ValueError(f"Tpr {tpr} is invalid. Must be > 0.92 for Brill-Beggs correlation.")
     if tpr < 1.2 or tpr > 2.4:
         warnings.warn(f"Tpr {tpr} is outside the valid range (1.2-2.4) for Brill-Beggs correlation.", stacklevel=2)
-    if ppr < 0 or ppr > 13:
+    if ppr > 13:
         warnings.warn(f"ppr {ppr} is outside the valid range (0-13) for Brill-Beggs correlation.", stacklevel=2)
+    if ppr < 0: 
+        raise ValueError(f"ppr {ppr} is invalid. Must be >= 0 for Brill-Beggs correlation.")
 
     A = 1.39 * (tpr - 0.92)**0.5 - 0.36 * tpr - 0.10
     E = 9 * (tpr - 1)
@@ -52,6 +58,8 @@ def bg_ft3_per_scf(z, p_psia, t_degF):
 
     Bg = 0.0283 * z * T_degR / p_psia
     """
+    if p_psia <= 0:
+        raise ValueError(f"Pressure {p_psia} psia is invalid. Must be > 0.")
     t_degR = t_degF + DEGF_TO_DEGR
     return 0.0283 * z * t_degR / p_psia
 
@@ -61,5 +69,7 @@ def rho_g_lbm_per_ft3(gamma_g, z, p_psia, t_degF):
 
     rho_g = 28.97 * gamma_g * p_psia / (z * 10.73 * T_degR)
     """
+    if p_psia <= 0:
+        raise ValueError(f"Pressure {p_psia} psia is invalid. Must be > 0.")
     t_degR = t_degF + DEGF_TO_DEGR
     return 28.97 * gamma_g * p_psia / (z * 10.73 * t_degR)
