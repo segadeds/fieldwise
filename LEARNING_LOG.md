@@ -546,17 +546,29 @@ Both have no unit. Using °F for T gives a wrong Tpr.
 ---
 
 ## 22. Gas viscosity (μg)
+## 22. Gas viscosity (μg), Carr-Kobayashi-Burrows with Dempsey 
 
-Dynamic viscosity (μg) is the one commonly used. Kinematic viscosity (νg) is the dynamic viscosity divided by the gas density.
+Two steps: viscosity at atmospheric pressure (μ1), then a correction to the real pressure.
+For sweet gas the N2, CO2 and H2S terms (Eqs. 2.37–2.39) are zero, so μ1 = μ1HC.
 
 ```
-nu_g = mu_g / rho_g
-mu_g_cp = sum(mu_g_i_cp * y_i * sqrt(MW_i)) / sum(y_i * sqrt(MW_i))
+mu1_cp = 8.188e-3 - 6.15e-3 * log10(gamma_g) + (1.709e-5 - 2.062e-6 * gamma_g) * t_degF
+
+mu_r = a0 + a1*ppr + a2*ppr**2 + a3*ppr**3
+     + Tpr    * (a4  + a5*ppr  + a6*ppr**2  + a7*ppr**3)
+     + Tpr**2 * (a8  + a9*ppr  + a10*ppr**2 + a11*ppr**3)
+     + Tpr**3 * (a12 + a13*ppr + a14*ppr**2 + a15*ppr**3)
+
+mu_g_cp = mu1_cp / Tpr * exp(mu_r)
 ```
 
-**Validity:** the mixing rule is for low (atmospheric) pressure. At reservoir pressure it needs a further correction, which is not in these notes yet.
+a0 = -2.46211820, a1 = 2.97054714, a2 = -0.28626405, a3 = 0.00805420,
+a4 = 2.80860949, a5 = -3.49803305, a6 = 0.36037302, a7 = -0.01044324,
+a8 = -0.79338568, a9 = 1.39643306, a10 = -0.14914493, a11 = 0.00441016,
+a12 = 0.08393872, a13 = -0.18640885, a14 = 0.02033679, a15 = -0.00060958
 
----
+- μ1 uses **log10** and T in **°F**. Dempsey uses the natural log (exp).
+- **Validity (commonly quoted):** ppr 1–20, Tpr 1.2–3. Below ppr 1 it gives μg < μ1, which is wrong.
 
 ## 23. Gas compressibility factor (z)
 
