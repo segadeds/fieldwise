@@ -49,3 +49,38 @@ Field extended to 7 wells. W-7 is a sand-prone well. Because of this, the plan's
   and p (one average value, read at the middle pressure, as in McCain Example 11-16).
 - Fieldwise co = 1e-5 1/psi is an ASSUMED typical value until it is read from McCain
   Fig. 11-11 (Rs 600, gas_sg 0.75, API 32, T 200 °F, p ≈ 3,400 psia).
+
+## D-007: Gas z-factor
+
+- z: Brill and Beggs, from Guo (2nd ed., 2017), Ch. 2, Eqs. 2.45–2.51, p. 28. See
+  LEARNING_LOG.md section 23.2.
+- Pseudo-criticals: from gas gravity (LEARNING_LOG.md section 21). Fieldwise gas is
+  assumed SWEET (no N2, CO2 or H2S), so no Wichert-Aziz correction is applied.
+- Why Brill-Beggs:
+  - It gives z directly, with no iteration. Nothing can stop early or return an unsolved
+    answer.
+  - For Fieldwise it agrees with Hall-Yarborough and the Standing-Katz chart to within
+    about 0.02. At 4,000 psia and 200 °F: Brill-Beggs 0.886, Hall-Yarborough 0.899,
+    chart 0.88. At the separator (164.7 psia): both about 0.98.
+  - It is in Guo, so the tests can reproduce Guo's Example Problem 2.4 (Table 2.4).
+- Differs from the plan, which lists Dranchuk-Abou-Kassem. Guo gives Brill-Beggs and
+  Hall-Yarborough, not DAK.
+- Validity (commonly quoted; Guo gives none): Tpr 1.2–2.4, ppr up to about 13.
+  Fieldwise: Tpr = 1.645 at 200 °F, ppr = 0.25 (separator) to 6.0 (reservoir). Inside.
+  The code warns outside this range, and raises an error for Tpr <= 0.92, where the
+  square root in A fails.
+- Hall-Yarborough is not coded for now. It stays a cross-check (LEARNING_LOG.md
+  section 23.3).
+
+## D-008: Produced water properties
+
+- Density: Guo (2nd ed., 2017), Ch. 2, Eq. 2.69, rho_w = 62.4 + 0.48 * Cs (lbm/ft3, standard
+  conditions; Cs = total dissolved solids in %).
+- Viscosity: Guo Eq. 2.70, mu_w = 70.42 / t (cp, t in °F). Rough: ignores salinity and pressure.
+- Fieldwise salinity: Cs = 3 % (30,000 ppm). An ASSUMED typical brine value (fictional field).
+  Gives rho_w = 63.84 lbm/ft3.
+- Bw: an ASSUMED input, Bw = 1.0 rb/STB (same approach as co in D-006). Guo gives only the
+  definition (Eq. 2.71) and says Bw is "very close to one". McCain Ch. 16's correlation gives
+  about 1.03 at 4,000 psia and 200 °F, so the assumption is about 3 % low.
+- Guo gives no validity ranges and no worked example for water, so the tests check the
+  equations against known values instead of a book example.
