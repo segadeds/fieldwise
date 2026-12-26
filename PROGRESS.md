@@ -61,6 +61,24 @@
   - Separator temperature is not in field.yaml; the Fluid lab separator row uses reservoir temperature.
   - Standing functions (pb, Rs, Bo, oil density) don't warn outside their validity range yet.
 
+## Week 6 (Module 2)
+- Done:
+  - Read Guo (2nd ed.) Ch. 3, sections 3.1–3.8 (flow regimes, PI, Vogel,
+    composite and future IPR). Summary in LEARNING_LOG.md sections 30–40.
+  - wells/inflow.py: straight-line IPR, composite IPR, PI from a test point.
+  - tests/test_inflow.py: Fieldwise values, round trip, continuity at pb,
+    errors. 110 tests passing.
+  - Well performance page: IPR per well, bubble point marked, p_res slider.
+- What broke:
+  - pi_from_test used p_res vs pb to pick the formula, not pwf_test vs pb,
+    so below-pb tests gave the wrong PI (1.90 instead of 2.0). The round-trip
+    test caught it.
+- What I learned:
+  - Lower p_res shortens the straight part of the IPR but doesn't change its
+    slope; the Vogel part keeps its shape and the curve shifts left.
+- Open:
+  - Plain Vogel (p_res below pb) not coded yet; inflow raises an error.
+  - Skin shown on the page but not used in the calculation yet.
+
 ## Next
-- Week 5 buffer: Standing range warnings, then the co reading.
-- Week 6 (Module 2): wells and nodal analysis.
+- Week 7 (Module 2): PPS Ch. 3 (Vogel) and Ch. 6 (skin).

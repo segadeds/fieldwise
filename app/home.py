@@ -23,7 +23,7 @@ Each module adds one part of the physics and one page to this app.
 |---|---|---|
 | M0 Foundations | Field overview | ✅ |
 | M1 Fluids / PVT | Fluid lab | ✅ |
-| M2 Wells and nodal analysis | Well performance | coming |
+| M2 Wells and nodal analysis | Well performance | IPR live, VLP coming |
 | M3 Chokes, gathering, facility | Facility | coming |
 | M4 Time and surveillance | Surveillance | coming |
 | M5 Artificial lift | Artificial lift | coming |

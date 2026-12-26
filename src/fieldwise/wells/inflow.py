@@ -35,9 +35,9 @@ def q_oil_composite_stbd(pi_stbd_per_psi, p_res_psia, pb_psia, pwf_psia):
 
 def pi_from_test_stbd_per_psi(q_test_stbd, p_res_psia, pb_psia, pwf_test_psia):
     """Productivity index from a test (Guo Ch. 3).
-    if p_res > pb
+    if pwf1 <= pb
     J = q1 / ((p_avg - pb) + (pb / 1.8) * (1 - 0.2 * (pwf1 / pb) - 0.8 * (pwf1 / pb)**2))
-    if p_res < pb
+    if pwf1 > pb
     J = q1 / (p_res - pwf1)
     assumes single-phase flow above pb and two-phase flow below pb.
     """
