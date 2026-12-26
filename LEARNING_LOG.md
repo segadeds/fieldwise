@@ -545,7 +545,6 @@ Both have no unit. Using °F for T gives a wrong Tpr.
 
 ---
 
-## 22. Gas viscosity (μg)
 ## 22. Gas viscosity (μg), Carr-Kobayashi-Burrows with Dempsey 
 
 Two steps: viscosity at atmospheric pressure (μ1), then a correction to the real pressure.
@@ -696,3 +695,230 @@ cw_per_psi    = -(1 / V) * (dV / dp)       at constant T
 ```
 
 These are definitions only.
+
+---
+
+## Week 6: Reservoir deliverability and inflow performance (Module 2)
+
+**Source:** Guo Ch. 3 (reservoir deliverability); PPS Ch. 2 (undersaturated oil reservoirs). Equation numbers and pages not noted yet.
+**Status:** Learning exercise only. The FIELDWISE twin is not a design tool.
+
+**Units in this section:** p in psia, t in **hours**, T in **°R** (section 8.3). `log10` is base 10 and `ln` is the natural log.
+
+---
+
+## 30. Reservoir deliverability
+
+Reservoir deliverability is how much oil or gas a reservoir can produce at a given bottomhole pressure. It depends on:
+
+- Reservoir pressure
+- Reservoir thickness
+- Permeability
+- Wellbore radius
+- Fluid properties
+- Boundary type
+- Completion method (vertical, horizontal or multilateral)
+
+---
+
+## 31. Flow regimes
+
+| Regime | What is happening | Boundary |
+|---|---|---|
+| Transient | The pressure wave has not reached the reservoir boundary. The reservoir acts as if it were infinitely large. | Not felt yet |
+| Steady state | Pressure at every point stays constant over time. | Constant pressure (for example a strong aquifer or water injection) |
+| Pseudo-steady state | Reservoir pressure falls at a constant rate over time. | No flow |
+
+**Symbols used in sections 32–34:**
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| q, qg | oil rate, gas rate | STB/d, Mscf/d |
+| k | horizontal permeability | md |
+| h | reservoir thickness | ft |
+| p_init_psia | initial reservoir pressure | psia |
+| pe | pressure at the boundary | psia |
+| p_avg (p̄) | average reservoir pressure | psia |
+| pwf | flowing bottomhole pressure | psia |
+| t | flow time | hours |
+| φ | porosity | fraction |
+| ct | total compressibility | 1/psi |
+| rw, re | wellbore radius, drainage radius | ft |
+| S | skin factor | none |
+| m(p) | real gas pseudo-pressure | psi²/cp |
+
+---
+
+## 32. Transient flow
+
+**Oil:**
+
+```
+q_stb_per_d = k_md * h_ft * (pi_psia - pwf_psia)
+              / (162.6 * Bo_rb_per_stb * mu_o_cp
+                 * (log10(t_hr) + log10(k_md / (phi * mu_o_cp * ct_per_psi * rw_ft**2)) - 3.23 + 0.87 * S))
+```
+
+**Gas:**
+
+```
+qg_mscf_per_d = k_md * h_ft * (m(pi) - m(pwf))
+                / (1638 * T_degR
+                   * (log10(t_hr) + log10(k_md / (phi * mu_g_cp * ct_per_psi * rw_ft**2)) - 3.23 + 0.87 * S))
+
+m(p) = integral from p_base to p of (2 * p / (mu_g * z)) dp
+```
+
+- The gas constant is **1638**, not 1.638.
+- The gas equation uses **gas** viscosity in the log term.
+- `p_base` is a low reference pressure. Some books write it as pb, but it is **not** the bubble point.
+
+---
+
+## 33. Steady-state flow
+
+```
+q_stb_per_d = k_md * h_ft * (pe_psia - pwf_psia)
+              / (141.2 * Bo_rb_per_stb * mu_o_cp * (ln(re_ft / rw_ft) + S))
+```
+
+Here pe is the pressure at the **constant-pressure** boundary.
+
+---
+
+## 34. Pseudo-steady-state flow
+
+**Time for the pressure funnel to reach a circular boundary:**
+
+```
+t_pss_hr = 1200 * phi * mu_o_cp * ct_per_psi * re_ft**2 / k_md
+```
+
+Before this time, use the transient equations (section 32).
+
+**Oil, using boundary pressure pe (no-flow boundary):**
+
+```
+q_stb_per_d = k_md * h_ft * (pe_psia - pwf_psia)
+              / (141.2 * Bo_rb_per_stb * mu_o_cp * (ln(re_ft / rw_ft) - 1/2 + S))
+```
+
+**Oil, using average reservoir pressure:**
+
+```
+q_stb_per_d = k_md * h_ft * (p_avg_psia - pwf_psia)
+              / (141.2 * Bo_rb_per_stb * mu_o_cp * (ln(re_ft / rw_ft) - 3/4 + S))
+```
+
+- The constant goes with the pressure: **1/2 with pe, 3/4 with p_avg**. Don't mix them.
+
+**Oil, non-circular drainage area:**
+
+```
+q_stb_per_d = k_md * h_ft * (p_avg_psia - pwf_psia)
+              / (141.2 * Bo_rb_per_stb * mu_o_cp
+                 * (0.5 * ln(4 * A_ft2 / (gamma_euler * CA * rw_ft**2)) + S))
+```
+
+- `A_ft2` is the drainage area in **ft²**, not acres (1 acre = 43,560 ft²).
+- `gamma_euler` = **1.78** (e^0.5772, where 0.5772 is Euler's constant). It is not a specific gravity.
+- `CA` is the drainage area shape factor: 31.6 for a circle. With CA = 31.6 this matches the 3/4 equation to within about 0.01 %. That is a useful check for the code.
+
+**Gas:**
+
+```
+qg_mscf_per_d = k_md * h_ft * (m(p_avg) - m(pwf))
+                / (1424 * T_degR * (ln(re_ft / rw_ft) - 3/4 + S + D * qg_mscf_per_d))
+```
+
+- `D` is the non-Darcy flow coefficient, in d/Mscf.
+- qg is on both sides, so this needs iteration or a quadratic solution.
+- Fieldwise PIs are measured values, so the twin doesn't need k, h or re to get J
+
+---
+
+## 35. Inflow performance relationship (IPR)
+
+The IPR curve shows reservoir deliverability. It plots bottomhole pressure (vertical axis) against production rate (horizontal axis).
+
+```
+J_stb_per_d_per_psi = q_stb_per_d / (p_avg_psia - pwf_psia)
+```
+
+- Above the bubble point the IPR is a straight line with slope **−1/J**. J is the productivity index (section 4).
+- A flatter line means a bigger J and a better well.
+
+---
+
+## 36. IPR for two-phase reservoirs (Vogel)
+
+Below the bubble point the IPR stops being a straight line, and it curves more as pressure falls. Gas comes out of the oil and takes up pore space. This lowers the **relative permeability to oil (kro)**, so the oil rate falls. The rock's own permeability, k, does not change. Losing gas also makes the oil more viscous (section 16).
+
+```
+q        = q_max * (1 - 0.2 * (pwf / p_avg) - 0.8 * (pwf / p_avg)**2)
+pwf_psia = 0.125 * p_avg_psia * (sqrt(81 - 80 * (q / q_max)) - 1)
+q_max    = J * p_avg_psia / 1.8
+```
+
+J is the straight-line PI from above the bubble point
+- `q_max` is the greatest possible rate, at pwf = 0.
+- **Valid only when p_avg is at or below Pb.**
+- **Checks for the code:** pwf = p_avg gives q = 0, and pwf = 0 gives q = q_max.
+
+---
+
+## 37. IPR for partial two-phase reservoirs (composite)
+
+Use this when the reservoir pressure is **above** Pb but pwf is **below** it. The curve is a straight line down to Pb, then Vogel below it.
+
+```
+qb = J * (p_avg_psia - pb_psia)        # rate at the bubble point
+qv = J * pb_psia / 1.8                 # largest extra rate below it
+
+q  = qb + qv * (1 - 0.2 * (pwf / pb) - 0.8 * (pwf / pb)**2)
+```
+
+- Don't leave out qb, the straight-line part.
+- If pwf is at or above Pb, use `q = J * (p_avg - pwf)` instead.
+- **Check for the code:** at pwf = Pb the bracket is zero, so q = qb. Both parts must meet there.
+- **Fieldwise:** the reservoir is undersaturated (Pb = 2,798 psia, D-005), so this is the form that applies once pwf drops below Pb.
+
+---
+
+## 38. Building the IPR from a test point
+
+One well test gives a rate `q1` and its flowing bottomhole pressure `pwf1`. Use them to find J, then draw the whole curve.
+
+| Case | Equation |
+|---|---|
+| p_avg above Pb, pwf1 at or above Pb | `J = q1 / (p_avg - pwf1)` |
+| p_avg above Pb, pwf1 below Pb | `J = q1 / ((p_avg - pb) + (pb / 1.8) * (1 - 0.2 * (pwf1 / pb) - 0.8 * (pwf1 / pb)**2))` |
+| p_avg at or below Pb (two-phase) | `q_max = q1 / (1 - 0.2 * (pwf1 / p_avg) - 0.8 * (pwf1 / p_avg)**2)`, then `J = 1.8 * q_max / p_avg` |
+
+- **Check for the code:** put pwf1 back into the finished IPR. It must return q1.
+
+---
+
+## 39. Future IPR
+
+Reservoir deliverability falls with time:
+- **Transient flow:** the pressure funnel keeps growing.
+- **Two-phase reservoirs:** more free gas lowers the relative permeability to oil.
+
+```
+Jf = Jp * (kro / (Bo * mu_o))_future / (kro / (Bo * mu_o))_present
+
+q  = (Jf * p_avg_future / 1.8) * (1 - 0.2 * (pwf / p_avg_future) - 0.8 * (pwf / p_avg_future)**2)
+```
+
+- f = future, p = present.
+- Like Vogel, the second equation needs the future average pressure to be at or below Pb.
+
+---
+
+## 40. Assumptions and validity range
+
+- Oil equations in sections 32–34 are for a single phase: pwf at or above Pb.
+- The reservoir is treated as one uniform layer with a vertical well in the centre of its drainage area. The shape factor CA covers other shapes.
+- Vogel's equation is an empirical fit for solution-gas-drive reservoirs. It is not exact for other reservoirs.
+- J is taken as constant above Pb (section 4).
